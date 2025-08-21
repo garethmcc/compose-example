@@ -1,0 +1,9 @@
+{
+  "name": "health-check-service",
+  "version": "1.0.0",
+  "description": "Independent health monitoring service",
+  "main": "index.js",
+  "dependencies": {
+    "aws-sdk": "^2.1479.0"
+  }
+}

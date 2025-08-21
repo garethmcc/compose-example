@@ -1,0 +1,1764 @@
+{
+  "/home/garethm/Projects/testing/compose-test/src/services/notification-service/serverless.yml": {
+    "versionFramework": "4.18.0",
+    "servicePath": "/home/garethm/Projects/testing/compose-test/src/services/notification-service/serverless.yml",
+    "serviceConfigFileName": "serverless.yml",
+    "service": {
+      "service": "notification-service",
+      "frameworkVersion": "4",
+      "provider": {
+        "name": "aws",
+        "runtime": "nodejs18.x",
+        "region": "us-east-1",
+        "stage": "demo",
+        "environment": {
+          "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com"
+        },
+        "versionFunctions": true,
+        "compiledCloudFormationTemplate": {
+          "AWSTemplateFormatVersion": "2010-09-09",
+          "Description": "The AWS CloudFormation template for this Serverless application",
+          "Resources": {
+            "SendNotificationLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/notification-service-demo-sendNotification"
+              }
+            },
+            "SendHttpNotificationLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/notification-service-demo-sendHttpNotification"
+              }
+            },
+            "SendWelcomeEmailLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/notification-service-demo-sendWelcomeEmail"
+              }
+            },
+            "IamRoleLambdaExecution": {
+              "Type": "AWS::IAM::Role",
+              "Properties": {
+                "AssumeRolePolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Principal": {
+                        "Service": [
+                          "lambda.amazonaws.com"
+                        ]
+                      },
+                      "Action": [
+                        "sts:AssumeRole"
+                      ]
+                    }
+                  ]
+                },
+                "Policies": [
+                  {
+                    "PolicyName": {
+                      "Fn::Join": [
+                        "-",
+                        [
+                          "notification-service",
+                          "demo",
+                          "lambda"
+                        ]
+                      ]
+                    },
+                    "PolicyDocument": {
+                      "Version": "2012-10-17",
+                      "Statement": [
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogStream",
+                            "logs:CreateLogGroup",
+                            "logs:TagResource"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/notification-service-demo*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/notification-service-demo*:*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "sqs:ReceiveMessage",
+                            "sqs:DeleteMessage",
+                            "sqs:GetQueueAttributes"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::GetAtt": [
+                                "NotificationQueue",
+                                "Arn"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "Path": "/",
+                "RoleName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "notification-service",
+                      "demo",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      "lambdaRole"
+                    ]
+                  ]
+                }
+              }
+            },
+            "SendNotificationLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                  "S3Key": "serverless/notification-service/demo/1755785833739-2025-08-21T14:17:13.739Z/notification-service.zip"
+                },
+                "Handler": "src/handlers/sendNotification.handler",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "notification-service-demo-sendNotification",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com",
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "SendNotificationLogGroup"
+              ]
+            },
+            "SendHttpNotificationLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                  "S3Key": "serverless/notification-service/demo/1755785833739-2025-08-21T14:17:13.739Z/notification-service.zip"
+                },
+                "Handler": "src/handlers/sendHttpNotification.handler",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "notification-service-demo-sendHttpNotification",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com",
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "SendHttpNotificationLogGroup"
+              ]
+            },
+            "SendWelcomeEmailLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                  "S3Key": "serverless/notification-service/demo/1755785833739-2025-08-21T14:17:13.739Z/notification-service.zip"
+                },
+                "Handler": "src/handlers/sendWelcomeEmail.handler",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "notification-service-demo-sendWelcomeEmail",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com",
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "SendWelcomeEmailLogGroup"
+              ]
+            },
+            "SendNotificationLambdaVersionoob9fyfXOikc7U4oOLonYojv9pbfiBK27imftlvzI2I": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "SendNotificationLambdaFunction"
+                },
+                "CodeSha256": "Ur4FuhwdJaKH6iiJ2EfVDvEYwyFMtOfuS3nK0ZOpDR8="
+              }
+            },
+            "SendHttpNotificationLambdaVersionEBboIULJlpc6Rc1RjYM3T0ZOEc1Yka7ZInCC0ApDhU": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "SendHttpNotificationLambdaFunction"
+                },
+                "CodeSha256": "Ur4FuhwdJaKH6iiJ2EfVDvEYwyFMtOfuS3nK0ZOpDR8="
+              }
+            },
+            "SendWelcomeEmailLambdaVersionWxLeKzx4u82LijlfYtnMMhRqPIfln1o3IlEBFyjJIs": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "SendWelcomeEmailLambdaFunction"
+                },
+                "CodeSha256": "Ur4FuhwdJaKH6iiJ2EfVDvEYwyFMtOfuS3nK0ZOpDR8="
+              }
+            },
+            "SendWelcomeEmailEventSourceMappingSQSNotificationQueue": {
+              "Type": "AWS::Lambda::EventSourceMapping",
+              "DependsOn": [
+                "IamRoleLambdaExecution"
+              ],
+              "Properties": {
+                "BatchSize": 10,
+                "EventSourceArn": {
+                  "Fn::GetAtt": [
+                    "NotificationQueue",
+                    "Arn"
+                  ]
+                },
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "SendWelcomeEmailLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Enabled": true
+              }
+            },
+            "HttpApi": {
+              "Type": "AWS::ApiGatewayV2::Api",
+              "Properties": {
+                "Name": "demo-notification-service",
+                "ProtocolType": "HTTP"
+              }
+            },
+            "HttpApiStage": {
+              "Type": "AWS::ApiGatewayV2::Stage",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "StageName": "$default",
+                "AutoDeploy": true,
+                "DefaultRouteSettings": {
+                  "DetailedMetricsEnabled": false
+                }
+              }
+            },
+            "SendNotificationLambdaPermissionHttpApi": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "SendNotificationLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "HttpApi"
+                      },
+                      "/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "HttpApiIntegrationSendNotification": {
+              "Type": "AWS::ApiGatewayV2::Integration",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "IntegrationType": "AWS_PROXY",
+                "IntegrationUri": {
+                  "Fn::GetAtt": [
+                    "SendNotificationLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "PayloadFormatVersion": "2.0",
+                "TimeoutInMillis": 30000
+              }
+            },
+            "HttpApiRoutePostNotificationsSend": {
+              "Type": "AWS::ApiGatewayV2::Route",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "RouteKey": "POST /notifications/send",
+                "Target": {
+                  "Fn::Join": [
+                    "/",
+                    [
+                      "integrations",
+                      {
+                        "Ref": "HttpApiIntegrationSendNotification"
+                      }
+                    ]
+                  ]
+                }
+              },
+              "DependsOn": "HttpApiIntegrationSendNotification"
+            },
+            "SendHttpNotificationLambdaPermissionHttpApi": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "SendHttpNotificationLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "HttpApi"
+                      },
+                      "/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "HttpApiIntegrationSendHttpNotification": {
+              "Type": "AWS::ApiGatewayV2::Integration",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "IntegrationType": "AWS_PROXY",
+                "IntegrationUri": {
+                  "Fn::GetAtt": [
+                    "SendHttpNotificationLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "PayloadFormatVersion": "2.0",
+                "TimeoutInMillis": 30000
+              }
+            },
+            "HttpApiRoutePostNotificationsWebhook": {
+              "Type": "AWS::ApiGatewayV2::Route",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "RouteKey": "POST /notifications/webhook",
+                "Target": {
+                  "Fn::Join": [
+                    "/",
+                    [
+                      "integrations",
+                      {
+                        "Ref": "HttpApiIntegrationSendHttpNotification"
+                      }
+                    ]
+                  ]
+                }
+              },
+              "DependsOn": "HttpApiIntegrationSendHttpNotification"
+            },
+            "NotificationQueue": {
+              "Type": "AWS::SQS::Queue",
+              "Properties": {
+                "QueueName": "notification-service-demo-notifications",
+                "VisibilityTimeout": 300
+              }
+            }
+          },
+          "Outputs": {
+            "ServerlessDeploymentBucketName": {
+              "Value": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+              "Export": {
+                "Name": "sls-notification-service-demo-ServerlessDeploymentBucketName"
+              }
+            },
+            "SendNotificationLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "SendNotificationLambdaVersionoob9fyfXOikc7U4oOLonYojv9pbfiBK27imftlvzI2I"
+              },
+              "Export": {
+                "Name": "sls-notification-service-demo-SendNotificationLambdaFunctionQualifiedArn"
+              }
+            },
+            "SendHttpNotificationLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "SendHttpNotificationLambdaVersionEBboIULJlpc6Rc1RjYM3T0ZOEc1Yka7ZInCC0ApDhU"
+              },
+              "Export": {
+                "Name": "sls-notification-service-demo-SendHttpNotificationLambdaFunctionQualifiedArn"
+              }
+            },
+            "SendWelcomeEmailLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "SendWelcomeEmailLambdaVersionWxLeKzx4u82LijlfYtnMMhRqPIfln1o3IlEBFyjJIs"
+              },
+              "Export": {
+                "Name": "sls-notification-service-demo-SendWelcomeEmailLambdaFunctionQualifiedArn"
+              }
+            },
+            "HttpApiId": {
+              "Description": "Id of the HTTP API",
+              "Value": {
+                "Ref": "HttpApi"
+              },
+              "Export": {
+                "Name": "sls-notification-service-demo-HttpApiId"
+              }
+            },
+            "HttpApiUrl": {
+              "Description": "URL of the HTTP API",
+              "Value": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "https://",
+                    {
+                      "Ref": "HttpApi"
+                    },
+                    ".execute-api.",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ".",
+                    {
+                      "Ref": "AWS::URLSuffix"
+                    }
+                  ]
+                ]
+              },
+              "Export": {
+                "Name": "sls-notification-service-demo-HttpApiUrl"
+              }
+            },
+            "NotificationQueueUrl": {
+              "Value": {
+                "Ref": "NotificationQueue"
+              }
+            },
+            "NotificationQueueArn": {
+              "Value": {
+                "Fn::GetAtt": [
+                  "NotificationQueue",
+                  "Arn"
+                ]
+              }
+            }
+          }
+        },
+        "vpc": {}
+      },
+      "build": {
+        "esbuild": {
+          "bundle": true,
+          "minify": true,
+          "target": "node18",
+          "external": [
+            "aws-sdk"
+          ]
+        }
+      },
+      "functions": {
+        "sendNotification": {
+          "handler": "src/handlers/sendNotification.handler",
+          "events": [
+            {
+              "httpApi": {
+                "path": "/notifications/send",
+                "method": "post"
+              },
+              "resolvedMethod": "POST",
+              "resolvedPath": "/notifications/send"
+            }
+          ],
+          "name": "notification-service-demo-sendNotification",
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "SendNotificationLambdaVersionoob9fyfXOikc7U4oOLonYojv9pbfiBK27imftlvzI2I"
+        },
+        "sendHttpNotification": {
+          "handler": "src/handlers/sendHttpNotification.handler",
+          "events": [
+            {
+              "httpApi": {
+                "path": "/notifications/webhook",
+                "method": "post"
+              },
+              "resolvedMethod": "POST",
+              "resolvedPath": "/notifications/webhook"
+            }
+          ],
+          "name": "notification-service-demo-sendHttpNotification",
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "SendHttpNotificationLambdaVersionEBboIULJlpc6Rc1RjYM3T0ZOEc1Yka7ZInCC0ApDhU"
+        },
+        "sendWelcomeEmail": {
+          "handler": "src/handlers/sendWelcomeEmail.handler",
+          "events": [
+            {
+              "sqs": {
+                "arn": {
+                  "Fn::GetAtt": [
+                    "NotificationQueue",
+                    "Arn"
+                  ]
+                }
+              }
+            }
+          ],
+          "name": "notification-service-demo-sendWelcomeEmail",
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "SendWelcomeEmailLambdaVersionWxLeKzx4u82LijlfYtnMMhRqPIfln1o3IlEBFyjJIs"
+        }
+      },
+      "resources": {
+        "Resources": {
+          "NotificationQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+              "QueueName": "notification-service-demo-notifications",
+              "VisibilityTimeout": 300
+            }
+          }
+        },
+        "Outputs": {
+          "NotificationQueueUrl": {
+            "Value": {
+              "Ref": "NotificationQueue"
+            }
+          },
+          "NotificationQueueArn": {
+            "Value": {
+              "Fn::GetAtt": [
+                "NotificationQueue",
+                "Arn"
+              ]
+            }
+          }
+        }
+      },
+      "org": "garethmccumskey"
+    },
+    "provider": {
+      "name": "aws",
+      "runtime": "nodejs18.x",
+      "region": "us-east-1",
+      "stage": "demo",
+      "environment": {
+        "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com"
+      },
+      "versionFunctions": true,
+      "compiledCloudFormationTemplate": {
+        "AWSTemplateFormatVersion": "2010-09-09",
+        "Description": "The AWS CloudFormation template for this Serverless application",
+        "Resources": {
+          "SendNotificationLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/notification-service-demo-sendNotification"
+            }
+          },
+          "SendHttpNotificationLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/notification-service-demo-sendHttpNotification"
+            }
+          },
+          "SendWelcomeEmailLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/notification-service-demo-sendWelcomeEmail"
+            }
+          },
+          "IamRoleLambdaExecution": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": [
+                        "lambda.amazonaws.com"
+                      ]
+                    },
+                    "Action": [
+                      "sts:AssumeRole"
+                    ]
+                  }
+                ]
+              },
+              "Policies": [
+                {
+                  "PolicyName": {
+                    "Fn::Join": [
+                      "-",
+                      [
+                        "notification-service",
+                        "demo",
+                        "lambda"
+                      ]
+                    ]
+                  },
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogStream",
+                          "logs:CreateLogGroup",
+                          "logs:TagResource"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/notification-service-demo*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/notification-service-demo*:*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "sqs:ReceiveMessage",
+                          "sqs:DeleteMessage",
+                          "sqs:GetQueueAttributes"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::GetAtt": [
+                              "NotificationQueue",
+                              "Arn"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Path": "/",
+              "RoleName": {
+                "Fn::Join": [
+                  "-",
+                  [
+                    "notification-service",
+                    "demo",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    "lambdaRole"
+                  ]
+                ]
+              }
+            }
+          },
+          "SendNotificationLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                "S3Key": "serverless/notification-service/demo/1755785833739-2025-08-21T14:17:13.739Z/notification-service.zip"
+              },
+              "Handler": "src/handlers/sendNotification.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "notification-service-demo-sendNotification",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "SendNotificationLogGroup"
+            ]
+          },
+          "SendHttpNotificationLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                "S3Key": "serverless/notification-service/demo/1755785833739-2025-08-21T14:17:13.739Z/notification-service.zip"
+              },
+              "Handler": "src/handlers/sendHttpNotification.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "notification-service-demo-sendHttpNotification",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "SendHttpNotificationLogGroup"
+            ]
+          },
+          "SendWelcomeEmailLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                "S3Key": "serverless/notification-service/demo/1755785833739-2025-08-21T14:17:13.739Z/notification-service.zip"
+              },
+              "Handler": "src/handlers/sendWelcomeEmail.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "notification-service-demo-sendWelcomeEmail",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "SendWelcomeEmailLogGroup"
+            ]
+          },
+          "SendNotificationLambdaVersionoob9fyfXOikc7U4oOLonYojv9pbfiBK27imftlvzI2I": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "SendNotificationLambdaFunction"
+              },
+              "CodeSha256": "Ur4FuhwdJaKH6iiJ2EfVDvEYwyFMtOfuS3nK0ZOpDR8="
+            }
+          },
+          "SendHttpNotificationLambdaVersionEBboIULJlpc6Rc1RjYM3T0ZOEc1Yka7ZInCC0ApDhU": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "SendHttpNotificationLambdaFunction"
+              },
+              "CodeSha256": "Ur4FuhwdJaKH6iiJ2EfVDvEYwyFMtOfuS3nK0ZOpDR8="
+            }
+          },
+          "SendWelcomeEmailLambdaVersionWxLeKzx4u82LijlfYtnMMhRqPIfln1o3IlEBFyjJIs": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "SendWelcomeEmailLambdaFunction"
+              },
+              "CodeSha256": "Ur4FuhwdJaKH6iiJ2EfVDvEYwyFMtOfuS3nK0ZOpDR8="
+            }
+          },
+          "SendWelcomeEmailEventSourceMappingSQSNotificationQueue": {
+            "Type": "AWS::Lambda::EventSourceMapping",
+            "DependsOn": [
+              "IamRoleLambdaExecution"
+            ],
+            "Properties": {
+              "BatchSize": 10,
+              "EventSourceArn": {
+                "Fn::GetAtt": [
+                  "NotificationQueue",
+                  "Arn"
+                ]
+              },
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "SendWelcomeEmailLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Enabled": true
+            }
+          },
+          "HttpApi": {
+            "Type": "AWS::ApiGatewayV2::Api",
+            "Properties": {
+              "Name": "demo-notification-service",
+              "ProtocolType": "HTTP"
+            }
+          },
+          "HttpApiStage": {
+            "Type": "AWS::ApiGatewayV2::Stage",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "StageName": "$default",
+              "AutoDeploy": true,
+              "DefaultRouteSettings": {
+                "DetailedMetricsEnabled": false
+              }
+            }
+          },
+          "SendNotificationLambdaPermissionHttpApi": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "SendNotificationLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "HttpApi"
+                    },
+                    "/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "HttpApiIntegrationSendNotification": {
+            "Type": "AWS::ApiGatewayV2::Integration",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "IntegrationType": "AWS_PROXY",
+              "IntegrationUri": {
+                "Fn::GetAtt": [
+                  "SendNotificationLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "PayloadFormatVersion": "2.0",
+              "TimeoutInMillis": 30000
+            }
+          },
+          "HttpApiRoutePostNotificationsSend": {
+            "Type": "AWS::ApiGatewayV2::Route",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "RouteKey": "POST /notifications/send",
+              "Target": {
+                "Fn::Join": [
+                  "/",
+                  [
+                    "integrations",
+                    {
+                      "Ref": "HttpApiIntegrationSendNotification"
+                    }
+                  ]
+                ]
+              }
+            },
+            "DependsOn": "HttpApiIntegrationSendNotification"
+          },
+          "SendHttpNotificationLambdaPermissionHttpApi": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "SendHttpNotificationLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "HttpApi"
+                    },
+                    "/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "HttpApiIntegrationSendHttpNotification": {
+            "Type": "AWS::ApiGatewayV2::Integration",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "IntegrationType": "AWS_PROXY",
+              "IntegrationUri": {
+                "Fn::GetAtt": [
+                  "SendHttpNotificationLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "PayloadFormatVersion": "2.0",
+              "TimeoutInMillis": 30000
+            }
+          },
+          "HttpApiRoutePostNotificationsWebhook": {
+            "Type": "AWS::ApiGatewayV2::Route",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "RouteKey": "POST /notifications/webhook",
+              "Target": {
+                "Fn::Join": [
+                  "/",
+                  [
+                    "integrations",
+                    {
+                      "Ref": "HttpApiIntegrationSendHttpNotification"
+                    }
+                  ]
+                ]
+              }
+            },
+            "DependsOn": "HttpApiIntegrationSendHttpNotification"
+          },
+          "NotificationQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+              "QueueName": "notification-service-demo-notifications",
+              "VisibilityTimeout": 300
+            }
+          }
+        },
+        "Outputs": {
+          "ServerlessDeploymentBucketName": {
+            "Value": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+            "Export": {
+              "Name": "sls-notification-service-demo-ServerlessDeploymentBucketName"
+            }
+          },
+          "SendNotificationLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "SendNotificationLambdaVersionoob9fyfXOikc7U4oOLonYojv9pbfiBK27imftlvzI2I"
+            },
+            "Export": {
+              "Name": "sls-notification-service-demo-SendNotificationLambdaFunctionQualifiedArn"
+            }
+          },
+          "SendHttpNotificationLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "SendHttpNotificationLambdaVersionEBboIULJlpc6Rc1RjYM3T0ZOEc1Yka7ZInCC0ApDhU"
+            },
+            "Export": {
+              "Name": "sls-notification-service-demo-SendHttpNotificationLambdaFunctionQualifiedArn"
+            }
+          },
+          "SendWelcomeEmailLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "SendWelcomeEmailLambdaVersionWxLeKzx4u82LijlfYtnMMhRqPIfln1o3IlEBFyjJIs"
+            },
+            "Export": {
+              "Name": "sls-notification-service-demo-SendWelcomeEmailLambdaFunctionQualifiedArn"
+            }
+          },
+          "HttpApiId": {
+            "Description": "Id of the HTTP API",
+            "Value": {
+              "Ref": "HttpApi"
+            },
+            "Export": {
+              "Name": "sls-notification-service-demo-HttpApiId"
+            }
+          },
+          "HttpApiUrl": {
+            "Description": "URL of the HTTP API",
+            "Value": {
+              "Fn::Join": [
+                "",
+                [
+                  "https://",
+                  {
+                    "Ref": "HttpApi"
+                  },
+                  ".execute-api.",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ".",
+                  {
+                    "Ref": "AWS::URLSuffix"
+                  }
+                ]
+              ]
+            },
+            "Export": {
+              "Name": "sls-notification-service-demo-HttpApiUrl"
+            }
+          },
+          "NotificationQueueUrl": {
+            "Value": {
+              "Ref": "NotificationQueue"
+            }
+          },
+          "NotificationQueueArn": {
+            "Value": {
+              "Fn::GetAtt": [
+                "NotificationQueue",
+                "Arn"
+              ]
+            }
+          }
+        }
+      },
+      "vpc": {}
+    },
+    "dashboard": {
+      "isEnabledForService": false,
+      "requiredAuthentication": false,
+      "orgFeaturesInUse": null,
+      "orgObservabilityIntegrations": null,
+      "serviceAppId": null,
+      "serviceProvider": null,
+      "instanceParameters": null
+    },
+    "isWithinCompose": true,
+    "composeOrgName": "garethmccumskey",
+    "serviceRawFile": "service: notification-service\nframeworkVersion: '4'\n\nprovider:\n  name: aws\n  runtime: nodejs18.x\n  region: us-east-1\n  stage: ${opt:stage, 'dev'}\n  environment:\n    USER_API_ENDPOINT: ${param:userApiEndpoint, ''}\n\nbuild:\n  esbuild:\n    bundle: true\n    minify: true\n    target: node18\n    external:\n      - aws-sdk\n\nfunctions:\n  sendNotification:\n    handler: src/handlers/sendNotification.handler\n    events:\n      - httpApi:\n          path: /notifications/send\n          method: post\n\n  sendHttpNotification:\n    handler: src/handlers/sendHttpNotification.handler\n    events:\n      - httpApi:\n          path: /notifications/webhook\n          method: post\n\n  sendWelcomeEmail:\n    handler: src/handlers/sendWelcomeEmail.handler\n    events:\n      - sqs:\n          arn: !GetAtt NotificationQueue.Arn\n\nresources:\n  Resources:\n    NotificationQueue:\n      Type: AWS::SQS::Queue\n      Properties:\n        QueueName: ${self:service}-${self:provider.stage}-notifications\n        VisibilityTimeout: 300\n\n  Outputs:\n    NotificationQueueUrl:\n      Value: !Ref NotificationQueue\n    \n    NotificationQueueArn:\n      Value: !GetAtt NotificationQueue.Arn",
+    "command": [
+      "deploy"
+    ],
+    "options": {
+      "stage": "demo"
+    },
+    "orgId": "T7b7FXxHcGthVHhpw4",
+    "orgName": "garethmccumskey",
+    "userId": "Rzq4gWSZVNb8JcbM25",
+    "userName": "gareth.mccumskey",
+    "serviceProviderAwsAccountId": "687821791083",
+    "serviceProviderAwsCfStackName": "notification-service-demo",
+    "serviceProviderAwsCfStackId": "arn:aws:cloudformation:us-east-1:687821791083:stack/notification-service-demo/0717dc40-7e90-11f0-add8-12c2fe6b3119",
+    "serviceProviderAwsCfStackCreated": "2025-08-21T13:09:10.930Z",
+    "serviceProviderAwsCfStackUpdated": "2025-08-21T13:37:39.687Z",
+    "serviceProviderAwsCfStackStatus": "UPDATE_COMPLETE",
+    "serviceProviderAwsCfStackOutputs": [
+      {
+        "OutputKey": "SendHttpNotificationLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:687821791083:function:notification-service-demo-sendHttpNotification:2",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-notification-service-demo-SendHttpNotificationLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "SendWelcomeEmailLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:687821791083:function:notification-service-demo-sendWelcomeEmail:4",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-notification-service-demo-SendWelcomeEmailLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "NotificationQueueUrl",
+        "OutputValue": "https://sqs.us-east-1.amazonaws.com/687821791083/notification-service-demo-notifications"
+      },
+      {
+        "OutputKey": "HttpApiId",
+        "OutputValue": "rp9yp5d9fe",
+        "Description": "Id of the HTTP API",
+        "ExportName": "sls-notification-service-demo-HttpApiId"
+      },
+      {
+        "OutputKey": "NotificationQueueArn",
+        "OutputValue": "arn:aws:sqs:us-east-1:687821791083:notification-service-demo-notifications"
+      },
+      {
+        "OutputKey": "SendNotificationLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:687821791083:function:notification-service-demo-sendNotification:4",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-notification-service-demo-SendNotificationLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "ServerlessDeploymentBucketName",
+        "OutputValue": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+        "ExportName": "sls-notification-service-demo-ServerlessDeploymentBucketName"
+      },
+      {
+        "OutputKey": "HttpApiUrl",
+        "OutputValue": "https://rp9yp5d9fe.execute-api.us-east-1.amazonaws.com",
+        "Description": "URL of the HTTP API",
+        "ExportName": "sls-notification-service-demo-HttpApiUrl"
+      }
+    ],
+    "compiledCloudFormationTemplate": {
+      "AWSTemplateFormatVersion": "2010-09-09",
+      "Description": "The AWS CloudFormation template for this Serverless application",
+      "Resources": {
+        "SendNotificationLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/notification-service-demo-sendNotification"
+          }
+        },
+        "SendHttpNotificationLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/notification-service-demo-sendHttpNotification"
+          }
+        },
+        "SendWelcomeEmailLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/notification-service-demo-sendWelcomeEmail"
+          }
+        },
+        "IamRoleLambdaExecution": {
+          "Type": "AWS::IAM::Role",
+          "Properties": {
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": [
+                      "lambda.amazonaws.com"
+                    ]
+                  },
+                  "Action": [
+                    "sts:AssumeRole"
+                  ]
+                }
+              ]
+            },
+            "Policies": [
+              {
+                "PolicyName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "notification-service",
+                      "demo",
+                      "lambda"
+                    ]
+                  ]
+                },
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogStream",
+                        "logs:CreateLogGroup",
+                        "logs:TagResource"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/notification-service-demo*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/notification-service-demo*:*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "sqs:ReceiveMessage",
+                        "sqs:DeleteMessage",
+                        "sqs:GetQueueAttributes"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::GetAtt": [
+                            "NotificationQueue",
+                            "Arn"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "Path": "/",
+            "RoleName": {
+              "Fn::Join": [
+                "-",
+                [
+                  "notification-service",
+                  "demo",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  "lambdaRole"
+                ]
+              ]
+            }
+          }
+        },
+        "SendNotificationLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+              "S3Key": "serverless/notification-service/demo/1755785833739-2025-08-21T14:17:13.739Z/notification-service.zip"
+            },
+            "Handler": "src/handlers/sendNotification.handler",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "notification-service-demo-sendNotification",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com",
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "SendNotificationLogGroup"
+          ]
+        },
+        "SendHttpNotificationLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+              "S3Key": "serverless/notification-service/demo/1755785833739-2025-08-21T14:17:13.739Z/notification-service.zip"
+            },
+            "Handler": "src/handlers/sendHttpNotification.handler",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "notification-service-demo-sendHttpNotification",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com",
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "SendHttpNotificationLogGroup"
+          ]
+        },
+        "SendWelcomeEmailLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+              "S3Key": "serverless/notification-service/demo/1755785833739-2025-08-21T14:17:13.739Z/notification-service.zip"
+            },
+            "Handler": "src/handlers/sendWelcomeEmail.handler",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "notification-service-demo-sendWelcomeEmail",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com",
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "SendWelcomeEmailLogGroup"
+          ]
+        },
+        "SendNotificationLambdaVersionoob9fyfXOikc7U4oOLonYojv9pbfiBK27imftlvzI2I": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "SendNotificationLambdaFunction"
+            },
+            "CodeSha256": "Ur4FuhwdJaKH6iiJ2EfVDvEYwyFMtOfuS3nK0ZOpDR8="
+          }
+        },
+        "SendHttpNotificationLambdaVersionEBboIULJlpc6Rc1RjYM3T0ZOEc1Yka7ZInCC0ApDhU": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "SendHttpNotificationLambdaFunction"
+            },
+            "CodeSha256": "Ur4FuhwdJaKH6iiJ2EfVDvEYwyFMtOfuS3nK0ZOpDR8="
+          }
+        },
+        "SendWelcomeEmailLambdaVersionWxLeKzx4u82LijlfYtnMMhRqPIfln1o3IlEBFyjJIs": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "SendWelcomeEmailLambdaFunction"
+            },
+            "CodeSha256": "Ur4FuhwdJaKH6iiJ2EfVDvEYwyFMtOfuS3nK0ZOpDR8="
+          }
+        },
+        "SendWelcomeEmailEventSourceMappingSQSNotificationQueue": {
+          "Type": "AWS::Lambda::EventSourceMapping",
+          "DependsOn": [
+            "IamRoleLambdaExecution"
+          ],
+          "Properties": {
+            "BatchSize": 10,
+            "EventSourceArn": {
+              "Fn::GetAtt": [
+                "NotificationQueue",
+                "Arn"
+              ]
+            },
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "SendWelcomeEmailLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Enabled": true
+          }
+        },
+        "HttpApi": {
+          "Type": "AWS::ApiGatewayV2::Api",
+          "Properties": {
+            "Name": "demo-notification-service",
+            "ProtocolType": "HTTP"
+          }
+        },
+        "HttpApiStage": {
+          "Type": "AWS::ApiGatewayV2::Stage",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "StageName": "$default",
+            "AutoDeploy": true,
+            "DefaultRouteSettings": {
+              "DetailedMetricsEnabled": false
+            }
+          }
+        },
+        "SendNotificationLambdaPermissionHttpApi": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "SendNotificationLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "HttpApi"
+                  },
+                  "/*"
+                ]
+              ]
+            }
+          }
+        },
+        "HttpApiIntegrationSendNotification": {
+          "Type": "AWS::ApiGatewayV2::Integration",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "IntegrationType": "AWS_PROXY",
+            "IntegrationUri": {
+              "Fn::GetAtt": [
+                "SendNotificationLambdaFunction",
+                "Arn"
+              ]
+            },
+            "PayloadFormatVersion": "2.0",
+            "TimeoutInMillis": 30000
+          }
+        },
+        "HttpApiRoutePostNotificationsSend": {
+          "Type": "AWS::ApiGatewayV2::Route",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "RouteKey": "POST /notifications/send",
+            "Target": {
+              "Fn::Join": [
+                "/",
+                [
+                  "integrations",
+                  {
+                    "Ref": "HttpApiIntegrationSendNotification"
+                  }
+                ]
+              ]
+            }
+          },
+          "DependsOn": "HttpApiIntegrationSendNotification"
+        },
+        "SendHttpNotificationLambdaPermissionHttpApi": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "SendHttpNotificationLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "HttpApi"
+                  },
+                  "/*"
+                ]
+              ]
+            }
+          }
+        },
+        "HttpApiIntegrationSendHttpNotification": {
+          "Type": "AWS::ApiGatewayV2::Integration",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "IntegrationType": "AWS_PROXY",
+            "IntegrationUri": {
+              "Fn::GetAtt": [
+                "SendHttpNotificationLambdaFunction",
+                "Arn"
+              ]
+            },
+            "PayloadFormatVersion": "2.0",
+            "TimeoutInMillis": 30000
+          }
+        },
+        "HttpApiRoutePostNotificationsWebhook": {
+          "Type": "AWS::ApiGatewayV2::Route",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "RouteKey": "POST /notifications/webhook",
+            "Target": {
+              "Fn::Join": [
+                "/",
+                [
+                  "integrations",
+                  {
+                    "Ref": "HttpApiIntegrationSendHttpNotification"
+                  }
+                ]
+              ]
+            }
+          },
+          "DependsOn": "HttpApiIntegrationSendHttpNotification"
+        },
+        "NotificationQueue": {
+          "Type": "AWS::SQS::Queue",
+          "Properties": {
+            "QueueName": "notification-service-demo-notifications",
+            "VisibilityTimeout": 300
+          }
+        }
+      },
+      "Outputs": {
+        "ServerlessDeploymentBucketName": {
+          "Value": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+          "Export": {
+            "Name": "sls-notification-service-demo-ServerlessDeploymentBucketName"
+          }
+        },
+        "SendNotificationLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "SendNotificationLambdaVersionoob9fyfXOikc7U4oOLonYojv9pbfiBK27imftlvzI2I"
+          },
+          "Export": {
+            "Name": "sls-notification-service-demo-SendNotificationLambdaFunctionQualifiedArn"
+          }
+        },
+        "SendHttpNotificationLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "SendHttpNotificationLambdaVersionEBboIULJlpc6Rc1RjYM3T0ZOEc1Yka7ZInCC0ApDhU"
+          },
+          "Export": {
+            "Name": "sls-notification-service-demo-SendHttpNotificationLambdaFunctionQualifiedArn"
+          }
+        },
+        "SendWelcomeEmailLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "SendWelcomeEmailLambdaVersionWxLeKzx4u82LijlfYtnMMhRqPIfln1o3IlEBFyjJIs"
+          },
+          "Export": {
+            "Name": "sls-notification-service-demo-SendWelcomeEmailLambdaFunctionQualifiedArn"
+          }
+        },
+        "HttpApiId": {
+          "Description": "Id of the HTTP API",
+          "Value": {
+            "Ref": "HttpApi"
+          },
+          "Export": {
+            "Name": "sls-notification-service-demo-HttpApiId"
+          }
+        },
+        "HttpApiUrl": {
+          "Description": "URL of the HTTP API",
+          "Value": {
+            "Fn::Join": [
+              "",
+              [
+                "https://",
+                {
+                  "Ref": "HttpApi"
+                },
+                ".execute-api.",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ".",
+                {
+                  "Ref": "AWS::URLSuffix"
+                }
+              ]
+            ]
+          },
+          "Export": {
+            "Name": "sls-notification-service-demo-HttpApiUrl"
+          }
+        },
+        "NotificationQueueUrl": {
+          "Value": {
+            "Ref": "NotificationQueue"
+          }
+        },
+        "NotificationQueueArn": {
+          "Value": {
+            "Fn::GetAtt": [
+              "NotificationQueue",
+              "Arn"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "common-utils",
+  "version": "1.0.0",
+  "description": "Shared utilities for serverless services",
+  "main": "index.js",
+  "dependencies": {
+    "lodash": "^4.17.21",
+    "moment": "^2.29.4",
+    "uuid": "^9.0.0",
+    "axios": "^1.6.0",
+    "joi": "^17.11.0",
+    "crypto-js": "^4.2.0"
+  }
+}

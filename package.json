@@ -1,0 +1,21 @@
+{
+  "name": "serverless-compose-demo",
+  "version": "1.0.0",
+  "description": "Demo application showing Serverless Framework Compose with shared dependencies",
+  "scripts": {
+    "deploy": "serverless deploy",
+    "remove": "serverless remove",
+    "info": "serverless info",
+    "logs": "serverless logs",
+    "invoke": "serverless invoke"
+  },
+  "devDependencies": {
+    "serverless": "^4.3.1"
+  },
+  "workspaces": [
+    "common",
+    "src/services/user-service",
+    "src/services/notification-service",
+    "src/services/analytics-service"
+  ]
+}

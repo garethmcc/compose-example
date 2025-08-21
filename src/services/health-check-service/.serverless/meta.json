@@ -1,0 +1,2040 @@
+{
+  "/home/garethm/Projects/testing/compose-test/src/services/health-check-service/serverless.yml": {
+    "versionFramework": "4.18.0",
+    "servicePath": "/home/garethm/Projects/testing/compose-test/src/services/health-check-service/serverless.yml",
+    "serviceConfigFileName": "serverless.yml",
+    "service": {
+      "service": "health-check-service",
+      "frameworkVersion": "4",
+      "provider": {
+        "name": "aws",
+        "runtime": "nodejs18.x",
+        "region": "us-east-1",
+        "stage": "demo",
+        "versionFunctions": true,
+        "compiledCloudFormationTemplate": {
+          "AWSTemplateFormatVersion": "2010-09-09",
+          "Description": "The AWS CloudFormation template for this Serverless application",
+          "Resources": {
+            "HealthCheckLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/health-check-service-demo-healthCheck"
+              }
+            },
+            "SystemStatusLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/health-check-service-demo-systemStatus"
+              }
+            },
+            "GenerateHealthReportLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/health-check-service-demo-generateHealthReport"
+              }
+            },
+            "IamRoleLambdaExecution": {
+              "Type": "AWS::IAM::Role",
+              "Properties": {
+                "AssumeRolePolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Principal": {
+                        "Service": [
+                          "lambda.amazonaws.com"
+                        ]
+                      },
+                      "Action": [
+                        "sts:AssumeRole"
+                      ]
+                    }
+                  ]
+                },
+                "Policies": [
+                  {
+                    "PolicyName": {
+                      "Fn::Join": [
+                        "-",
+                        [
+                          "health-check-service",
+                          "demo",
+                          "lambda"
+                        ]
+                      ]
+                    },
+                    "PolicyDocument": {
+                      "Version": "2012-10-17",
+                      "Statement": [
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogStream",
+                            "logs:CreateLogGroup",
+                            "logs:TagResource"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/health-check-service-demo*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/health-check-service-demo*:*:*"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "Path": "/",
+                "RoleName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "health-check-service",
+                      "demo",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      "lambdaRole"
+                    ]
+                  ]
+                }
+              }
+            },
+            "HealthCheckLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                  "S3Key": "serverless/health-check-service/demo/1755785790390-2025-08-21T14:16:30.390Z/health-check-service.zip"
+                },
+                "Handler": "src/handlers/healthCheck.handler",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "health-check-service-demo-healthCheck",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "HealthCheckLogGroup"
+              ]
+            },
+            "SystemStatusLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                  "S3Key": "serverless/health-check-service/demo/1755785790390-2025-08-21T14:16:30.390Z/health-check-service.zip"
+                },
+                "Handler": "src/handlers/systemStatus.handler",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "health-check-service-demo-systemStatus",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "SystemStatusLogGroup"
+              ]
+            },
+            "GenerateHealthReportLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                  "S3Key": "serverless/health-check-service/demo/1755785790390-2025-08-21T14:16:30.390Z/health-check-service.zip"
+                },
+                "Handler": "src/handlers/generateHealthReport.handler",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "health-check-service-demo-generateHealthReport",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "GenerateHealthReportLogGroup"
+              ]
+            },
+            "HealthCheckLambdaVersionwFv0oyEoukqfrbQTTq9jN2iUp4v9iSha5G2yY5I5w": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "HealthCheckLambdaFunction"
+                },
+                "CodeSha256": "8Rkftzlc0FixhgLPyweqbWgbGfXMQ8hD0brb1rKTJa8="
+              }
+            },
+            "SystemStatusLambdaVersionZZNnUG0K7X1AeSKABmHOgz6sFgJccyTEEgw8IzY7Q": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "SystemStatusLambdaFunction"
+                },
+                "CodeSha256": "8Rkftzlc0FixhgLPyweqbWgbGfXMQ8hD0brb1rKTJa8="
+              }
+            },
+            "GenerateHealthReportLambdaVersioninqf2bZ6nOFJA3N10SsWBZtHiICABYYqFeJtT2zas": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "GenerateHealthReportLambdaFunction"
+                },
+                "CodeSha256": "8Rkftzlc0FixhgLPyweqbWgbGfXMQ8hD0brb1rKTJa8="
+              }
+            },
+            "HealthCheckEventsRuleSchedule1": {
+              "Type": "AWS::Events::Rule",
+              "Properties": {
+                "ScheduleExpression": "rate(5 minutes)",
+                "State": "ENABLED",
+                "Targets": [
+                  {
+                    "Arn": {
+                      "Fn::GetAtt": [
+                        "HealthCheckLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "Id": "healthCheckSchedule"
+                  }
+                ]
+              }
+            },
+            "HealthCheckLambdaPermissionEventsRuleSchedule1": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "HealthCheckLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "events.amazonaws.com",
+                "SourceArn": {
+                  "Fn::GetAtt": [
+                    "HealthCheckEventsRuleSchedule1",
+                    "Arn"
+                  ]
+                }
+              }
+            },
+            "HttpApi": {
+              "Type": "AWS::ApiGatewayV2::Api",
+              "Properties": {
+                "Name": "demo-health-check-service",
+                "ProtocolType": "HTTP"
+              }
+            },
+            "HttpApiStage": {
+              "Type": "AWS::ApiGatewayV2::Stage",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "StageName": "$default",
+                "AutoDeploy": true,
+                "DefaultRouteSettings": {
+                  "DetailedMetricsEnabled": false
+                }
+              }
+            },
+            "HealthCheckLambdaPermissionHttpApi": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "HealthCheckLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "HttpApi"
+                      },
+                      "/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "HttpApiIntegrationHealthCheck": {
+              "Type": "AWS::ApiGatewayV2::Integration",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "IntegrationType": "AWS_PROXY",
+                "IntegrationUri": {
+                  "Fn::GetAtt": [
+                    "HealthCheckLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "PayloadFormatVersion": "2.0",
+                "TimeoutInMillis": 30000
+              }
+            },
+            "HttpApiRouteGetHealth": {
+              "Type": "AWS::ApiGatewayV2::Route",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "RouteKey": "GET /health",
+                "Target": {
+                  "Fn::Join": [
+                    "/",
+                    [
+                      "integrations",
+                      {
+                        "Ref": "HttpApiIntegrationHealthCheck"
+                      }
+                    ]
+                  ]
+                }
+              },
+              "DependsOn": "HttpApiIntegrationHealthCheck"
+            },
+            "SystemStatusLambdaPermissionHttpApi": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "SystemStatusLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "HttpApi"
+                      },
+                      "/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "HttpApiIntegrationSystemStatus": {
+              "Type": "AWS::ApiGatewayV2::Integration",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "IntegrationType": "AWS_PROXY",
+                "IntegrationUri": {
+                  "Fn::GetAtt": [
+                    "SystemStatusLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "PayloadFormatVersion": "2.0",
+                "TimeoutInMillis": 30000
+              }
+            },
+            "HttpApiRouteGetStatus": {
+              "Type": "AWS::ApiGatewayV2::Route",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "RouteKey": "GET /status",
+                "Target": {
+                  "Fn::Join": [
+                    "/",
+                    [
+                      "integrations",
+                      {
+                        "Ref": "HttpApiIntegrationSystemStatus"
+                      }
+                    ]
+                  ]
+                }
+              },
+              "DependsOn": "HttpApiIntegrationSystemStatus"
+            },
+            "GenerateHealthReportLambdaPermissionHttpApi": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "GenerateHealthReportLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "HttpApi"
+                      },
+                      "/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "HttpApiIntegrationGenerateHealthReport": {
+              "Type": "AWS::ApiGatewayV2::Integration",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "IntegrationType": "AWS_PROXY",
+                "IntegrationUri": {
+                  "Fn::GetAtt": [
+                    "GenerateHealthReportLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "PayloadFormatVersion": "2.0",
+                "TimeoutInMillis": 30000
+              }
+            },
+            "HttpApiRouteGetHealthReport": {
+              "Type": "AWS::ApiGatewayV2::Route",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "HttpApi"
+                },
+                "RouteKey": "GET /health/report",
+                "Target": {
+                  "Fn::Join": [
+                    "/",
+                    [
+                      "integrations",
+                      {
+                        "Ref": "HttpApiIntegrationGenerateHealthReport"
+                      }
+                    ]
+                  ]
+                }
+              },
+              "DependsOn": "HttpApiIntegrationGenerateHealthReport"
+            },
+            "HealthMetricsTable": {
+              "Type": "AWS::DynamoDB::Table",
+              "Properties": {
+                "TableName": "health-check-service-demo-metrics",
+                "AttributeDefinitions": [
+                  {
+                    "AttributeName": "timestamp",
+                    "AttributeType": "S"
+                  },
+                  {
+                    "AttributeName": "metricType",
+                    "AttributeType": "S"
+                  }
+                ],
+                "KeySchema": [
+                  {
+                    "AttributeName": "timestamp",
+                    "KeyType": "HASH"
+                  },
+                  {
+                    "AttributeName": "metricType",
+                    "KeyType": "RANGE"
+                  }
+                ],
+                "BillingMode": "PAY_PER_REQUEST"
+              }
+            }
+          },
+          "Outputs": {
+            "ServerlessDeploymentBucketName": {
+              "Value": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+              "Export": {
+                "Name": "sls-health-check-service-demo-ServerlessDeploymentBucketName"
+              }
+            },
+            "HealthCheckLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "HealthCheckLambdaVersionwFv0oyEoukqfrbQTTq9jN2iUp4v9iSha5G2yY5I5w"
+              },
+              "Export": {
+                "Name": "sls-health-check-service-demo-HealthCheckLambdaFunctionQualifiedArn"
+              }
+            },
+            "SystemStatusLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "SystemStatusLambdaVersionZZNnUG0K7X1AeSKABmHOgz6sFgJccyTEEgw8IzY7Q"
+              },
+              "Export": {
+                "Name": "sls-health-check-service-demo-SystemStatusLambdaFunctionQualifiedArn"
+              }
+            },
+            "GenerateHealthReportLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "GenerateHealthReportLambdaVersioninqf2bZ6nOFJA3N10SsWBZtHiICABYYqFeJtT2zas"
+              },
+              "Export": {
+                "Name": "sls-health-check-service-demo-GenerateHealthReportLambdaFunctionQualifiedArn"
+              }
+            },
+            "HttpApiId": {
+              "Description": "Id of the HTTP API",
+              "Value": {
+                "Ref": "HttpApi"
+              },
+              "Export": {
+                "Name": "sls-health-check-service-demo-HttpApiId"
+              }
+            },
+            "HttpApiUrl": {
+              "Description": "URL of the HTTP API",
+              "Value": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "https://",
+                    {
+                      "Ref": "HttpApi"
+                    },
+                    ".execute-api.",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ".",
+                    {
+                      "Ref": "AWS::URLSuffix"
+                    }
+                  ]
+                ]
+              },
+              "Export": {
+                "Name": "sls-health-check-service-demo-HttpApiUrl"
+              }
+            },
+            "HealthApiEndpoint": {
+              "Value": {
+                "Fn::Sub": "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+              }
+            },
+            "HealthMetricsTableName": {
+              "Value": {
+                "Ref": "HealthMetricsTable"
+              }
+            }
+          }
+        },
+        "vpc": {}
+      },
+      "build": {
+        "esbuild": {
+          "bundle": true,
+          "minify": true,
+          "target": "node18",
+          "external": [
+            "aws-sdk"
+          ]
+        }
+      },
+      "functions": {
+        "healthCheck": {
+          "handler": "src/handlers/healthCheck.handler",
+          "events": [
+            {
+              "httpApi": {
+                "path": "/health",
+                "method": "get"
+              },
+              "resolvedMethod": "GET",
+              "resolvedPath": "/health"
+            },
+            {
+              "schedule": "rate(5 minutes)"
+            }
+          ],
+          "name": "health-check-service-demo-healthCheck",
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "HealthCheckLambdaVersionwFv0oyEoukqfrbQTTq9jN2iUp4v9iSha5G2yY5I5w"
+        },
+        "systemStatus": {
+          "handler": "src/handlers/systemStatus.handler",
+          "events": [
+            {
+              "httpApi": {
+                "path": "/status",
+                "method": "get"
+              },
+              "resolvedMethod": "GET",
+              "resolvedPath": "/status"
+            }
+          ],
+          "name": "health-check-service-demo-systemStatus",
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "SystemStatusLambdaVersionZZNnUG0K7X1AeSKABmHOgz6sFgJccyTEEgw8IzY7Q"
+        },
+        "generateHealthReport": {
+          "handler": "src/handlers/generateHealthReport.handler",
+          "events": [
+            {
+              "httpApi": {
+                "path": "/health/report",
+                "method": "get"
+              },
+              "resolvedMethod": "GET",
+              "resolvedPath": "/health/report"
+            }
+          ],
+          "name": "health-check-service-demo-generateHealthReport",
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "GenerateHealthReportLambdaVersioninqf2bZ6nOFJA3N10SsWBZtHiICABYYqFeJtT2zas"
+        }
+      },
+      "resources": {
+        "Resources": {
+          "HealthMetricsTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "health-check-service-demo-metrics",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "timestamp",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "metricType",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "timestamp",
+                  "KeyType": "HASH"
+                },
+                {
+                  "AttributeName": "metricType",
+                  "KeyType": "RANGE"
+                }
+              ],
+              "BillingMode": "PAY_PER_REQUEST"
+            }
+          }
+        },
+        "Outputs": {
+          "HealthApiEndpoint": {
+            "Value": {
+              "Fn::Sub": "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+            }
+          },
+          "HealthMetricsTableName": {
+            "Value": {
+              "Ref": "HealthMetricsTable"
+            }
+          }
+        }
+      },
+      "org": "garethmccumskey"
+    },
+    "provider": {
+      "name": "aws",
+      "runtime": "nodejs18.x",
+      "region": "us-east-1",
+      "stage": "demo",
+      "versionFunctions": true,
+      "compiledCloudFormationTemplate": {
+        "AWSTemplateFormatVersion": "2010-09-09",
+        "Description": "The AWS CloudFormation template for this Serverless application",
+        "Resources": {
+          "HealthCheckLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/health-check-service-demo-healthCheck"
+            }
+          },
+          "SystemStatusLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/health-check-service-demo-systemStatus"
+            }
+          },
+          "GenerateHealthReportLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/health-check-service-demo-generateHealthReport"
+            }
+          },
+          "IamRoleLambdaExecution": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": [
+                        "lambda.amazonaws.com"
+                      ]
+                    },
+                    "Action": [
+                      "sts:AssumeRole"
+                    ]
+                  }
+                ]
+              },
+              "Policies": [
+                {
+                  "PolicyName": {
+                    "Fn::Join": [
+                      "-",
+                      [
+                        "health-check-service",
+                        "demo",
+                        "lambda"
+                      ]
+                    ]
+                  },
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogStream",
+                          "logs:CreateLogGroup",
+                          "logs:TagResource"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/health-check-service-demo*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/health-check-service-demo*:*:*"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Path": "/",
+              "RoleName": {
+                "Fn::Join": [
+                  "-",
+                  [
+                    "health-check-service",
+                    "demo",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    "lambdaRole"
+                  ]
+                ]
+              }
+            }
+          },
+          "HealthCheckLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                "S3Key": "serverless/health-check-service/demo/1755785790390-2025-08-21T14:16:30.390Z/health-check-service.zip"
+              },
+              "Handler": "src/handlers/healthCheck.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "health-check-service-demo-healthCheck",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "HealthCheckLogGroup"
+            ]
+          },
+          "SystemStatusLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                "S3Key": "serverless/health-check-service/demo/1755785790390-2025-08-21T14:16:30.390Z/health-check-service.zip"
+              },
+              "Handler": "src/handlers/systemStatus.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "health-check-service-demo-systemStatus",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "SystemStatusLogGroup"
+            ]
+          },
+          "GenerateHealthReportLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                "S3Key": "serverless/health-check-service/demo/1755785790390-2025-08-21T14:16:30.390Z/health-check-service.zip"
+              },
+              "Handler": "src/handlers/generateHealthReport.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "health-check-service-demo-generateHealthReport",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "GenerateHealthReportLogGroup"
+            ]
+          },
+          "HealthCheckLambdaVersionwFv0oyEoukqfrbQTTq9jN2iUp4v9iSha5G2yY5I5w": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "HealthCheckLambdaFunction"
+              },
+              "CodeSha256": "8Rkftzlc0FixhgLPyweqbWgbGfXMQ8hD0brb1rKTJa8="
+            }
+          },
+          "SystemStatusLambdaVersionZZNnUG0K7X1AeSKABmHOgz6sFgJccyTEEgw8IzY7Q": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "SystemStatusLambdaFunction"
+              },
+              "CodeSha256": "8Rkftzlc0FixhgLPyweqbWgbGfXMQ8hD0brb1rKTJa8="
+            }
+          },
+          "GenerateHealthReportLambdaVersioninqf2bZ6nOFJA3N10SsWBZtHiICABYYqFeJtT2zas": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "GenerateHealthReportLambdaFunction"
+              },
+              "CodeSha256": "8Rkftzlc0FixhgLPyweqbWgbGfXMQ8hD0brb1rKTJa8="
+            }
+          },
+          "HealthCheckEventsRuleSchedule1": {
+            "Type": "AWS::Events::Rule",
+            "Properties": {
+              "ScheduleExpression": "rate(5 minutes)",
+              "State": "ENABLED",
+              "Targets": [
+                {
+                  "Arn": {
+                    "Fn::GetAtt": [
+                      "HealthCheckLambdaFunction",
+                      "Arn"
+                    ]
+                  },
+                  "Id": "healthCheckSchedule"
+                }
+              ]
+            }
+          },
+          "HealthCheckLambdaPermissionEventsRuleSchedule1": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "HealthCheckLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "events.amazonaws.com",
+              "SourceArn": {
+                "Fn::GetAtt": [
+                  "HealthCheckEventsRuleSchedule1",
+                  "Arn"
+                ]
+              }
+            }
+          },
+          "HttpApi": {
+            "Type": "AWS::ApiGatewayV2::Api",
+            "Properties": {
+              "Name": "demo-health-check-service",
+              "ProtocolType": "HTTP"
+            }
+          },
+          "HttpApiStage": {
+            "Type": "AWS::ApiGatewayV2::Stage",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "StageName": "$default",
+              "AutoDeploy": true,
+              "DefaultRouteSettings": {
+                "DetailedMetricsEnabled": false
+              }
+            }
+          },
+          "HealthCheckLambdaPermissionHttpApi": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "HealthCheckLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "HttpApi"
+                    },
+                    "/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "HttpApiIntegrationHealthCheck": {
+            "Type": "AWS::ApiGatewayV2::Integration",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "IntegrationType": "AWS_PROXY",
+              "IntegrationUri": {
+                "Fn::GetAtt": [
+                  "HealthCheckLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "PayloadFormatVersion": "2.0",
+              "TimeoutInMillis": 30000
+            }
+          },
+          "HttpApiRouteGetHealth": {
+            "Type": "AWS::ApiGatewayV2::Route",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "RouteKey": "GET /health",
+              "Target": {
+                "Fn::Join": [
+                  "/",
+                  [
+                    "integrations",
+                    {
+                      "Ref": "HttpApiIntegrationHealthCheck"
+                    }
+                  ]
+                ]
+              }
+            },
+            "DependsOn": "HttpApiIntegrationHealthCheck"
+          },
+          "SystemStatusLambdaPermissionHttpApi": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "SystemStatusLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "HttpApi"
+                    },
+                    "/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "HttpApiIntegrationSystemStatus": {
+            "Type": "AWS::ApiGatewayV2::Integration",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "IntegrationType": "AWS_PROXY",
+              "IntegrationUri": {
+                "Fn::GetAtt": [
+                  "SystemStatusLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "PayloadFormatVersion": "2.0",
+              "TimeoutInMillis": 30000
+            }
+          },
+          "HttpApiRouteGetStatus": {
+            "Type": "AWS::ApiGatewayV2::Route",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "RouteKey": "GET /status",
+              "Target": {
+                "Fn::Join": [
+                  "/",
+                  [
+                    "integrations",
+                    {
+                      "Ref": "HttpApiIntegrationSystemStatus"
+                    }
+                  ]
+                ]
+              }
+            },
+            "DependsOn": "HttpApiIntegrationSystemStatus"
+          },
+          "GenerateHealthReportLambdaPermissionHttpApi": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "GenerateHealthReportLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "HttpApi"
+                    },
+                    "/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "HttpApiIntegrationGenerateHealthReport": {
+            "Type": "AWS::ApiGatewayV2::Integration",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "IntegrationType": "AWS_PROXY",
+              "IntegrationUri": {
+                "Fn::GetAtt": [
+                  "GenerateHealthReportLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "PayloadFormatVersion": "2.0",
+              "TimeoutInMillis": 30000
+            }
+          },
+          "HttpApiRouteGetHealthReport": {
+            "Type": "AWS::ApiGatewayV2::Route",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "RouteKey": "GET /health/report",
+              "Target": {
+                "Fn::Join": [
+                  "/",
+                  [
+                    "integrations",
+                    {
+                      "Ref": "HttpApiIntegrationGenerateHealthReport"
+                    }
+                  ]
+                ]
+              }
+            },
+            "DependsOn": "HttpApiIntegrationGenerateHealthReport"
+          },
+          "HealthMetricsTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "health-check-service-demo-metrics",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "timestamp",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "metricType",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "timestamp",
+                  "KeyType": "HASH"
+                },
+                {
+                  "AttributeName": "metricType",
+                  "KeyType": "RANGE"
+                }
+              ],
+              "BillingMode": "PAY_PER_REQUEST"
+            }
+          }
+        },
+        "Outputs": {
+          "ServerlessDeploymentBucketName": {
+            "Value": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+            "Export": {
+              "Name": "sls-health-check-service-demo-ServerlessDeploymentBucketName"
+            }
+          },
+          "HealthCheckLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "HealthCheckLambdaVersionwFv0oyEoukqfrbQTTq9jN2iUp4v9iSha5G2yY5I5w"
+            },
+            "Export": {
+              "Name": "sls-health-check-service-demo-HealthCheckLambdaFunctionQualifiedArn"
+            }
+          },
+          "SystemStatusLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "SystemStatusLambdaVersionZZNnUG0K7X1AeSKABmHOgz6sFgJccyTEEgw8IzY7Q"
+            },
+            "Export": {
+              "Name": "sls-health-check-service-demo-SystemStatusLambdaFunctionQualifiedArn"
+            }
+          },
+          "GenerateHealthReportLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "GenerateHealthReportLambdaVersioninqf2bZ6nOFJA3N10SsWBZtHiICABYYqFeJtT2zas"
+            },
+            "Export": {
+              "Name": "sls-health-check-service-demo-GenerateHealthReportLambdaFunctionQualifiedArn"
+            }
+          },
+          "HttpApiId": {
+            "Description": "Id of the HTTP API",
+            "Value": {
+              "Ref": "HttpApi"
+            },
+            "Export": {
+              "Name": "sls-health-check-service-demo-HttpApiId"
+            }
+          },
+          "HttpApiUrl": {
+            "Description": "URL of the HTTP API",
+            "Value": {
+              "Fn::Join": [
+                "",
+                [
+                  "https://",
+                  {
+                    "Ref": "HttpApi"
+                  },
+                  ".execute-api.",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ".",
+                  {
+                    "Ref": "AWS::URLSuffix"
+                  }
+                ]
+              ]
+            },
+            "Export": {
+              "Name": "sls-health-check-service-demo-HttpApiUrl"
+            }
+          },
+          "HealthApiEndpoint": {
+            "Value": {
+              "Fn::Sub": "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+            }
+          },
+          "HealthMetricsTableName": {
+            "Value": {
+              "Ref": "HealthMetricsTable"
+            }
+          }
+        }
+      },
+      "vpc": {}
+    },
+    "dashboard": {
+      "isEnabledForService": false,
+      "requiredAuthentication": false,
+      "orgFeaturesInUse": null,
+      "orgObservabilityIntegrations": null,
+      "serviceAppId": null,
+      "serviceProvider": null,
+      "instanceParameters": null
+    },
+    "isWithinCompose": true,
+    "composeOrgName": "garethmccumskey",
+    "serviceRawFile": "service: health-check-service\nframeworkVersion: '4'\n\nprovider:\n  name: aws\n  runtime: nodejs18.x\n  region: us-east-1\n  stage: ${opt:stage, 'dev'}\n\nbuild:\n  esbuild:\n    bundle: true\n    minify: true\n    target: node18\n    external:\n      - aws-sdk\n\nfunctions:\n  healthCheck:\n    handler: src/handlers/healthCheck.handler\n    events:\n      - httpApi:\n          path: /health\n          method: get\n      - schedule: rate(5 minutes)\n\n  systemStatus:\n    handler: src/handlers/systemStatus.handler\n    events:\n      - httpApi:\n          path: /status\n          method: get\n\n  generateHealthReport:\n    handler: src/handlers/generateHealthReport.handler\n    events:\n      - httpApi:\n          path: /health/report\n          method: get\n\nresources:\n  Resources:\n    HealthMetricsTable:\n      Type: AWS::DynamoDB::Table\n      Properties:\n        TableName: ${self:service}-${self:provider.stage}-metrics\n        AttributeDefinitions:\n          - AttributeName: timestamp\n            AttributeType: S\n          - AttributeName: metricType\n            AttributeType: S\n        KeySchema:\n          - AttributeName: timestamp\n            KeyType: HASH\n          - AttributeName: metricType\n            KeyType: RANGE\n        BillingMode: PAY_PER_REQUEST\n\n  Outputs:\n    HealthApiEndpoint:\n      Value: !Sub \"https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com\"\n    \n    HealthMetricsTableName:\n      Value: !Ref HealthMetricsTable",
+    "command": [
+      "deploy"
+    ],
+    "options": {
+      "stage": "demo"
+    },
+    "orgId": "T7b7FXxHcGthVHhpw4",
+    "orgName": "garethmccumskey",
+    "userId": "Rzq4gWSZVNb8JcbM25",
+    "userName": "gareth.mccumskey",
+    "serviceProviderAwsAccountId": "687821791083",
+    "serviceProviderAwsCfStackName": "health-check-service-demo",
+    "serviceProviderAwsCfStackId": "arn:aws:cloudformation:us-east-1:687821791083:stack/health-check-service-demo/aa935fd0-7e94-11f0-ba45-0ee4caf3c09d",
+    "serviceProviderAwsCfStackCreated": "2025-08-21T13:42:23.181Z",
+    "serviceProviderAwsCfStackUpdated": "2025-08-21T13:45:14.910Z",
+    "serviceProviderAwsCfStackStatus": "UPDATE_COMPLETE",
+    "serviceProviderAwsCfStackOutputs": [
+      {
+        "OutputKey": "HealthMetricsTableName",
+        "OutputValue": "health-check-service-demo-metrics"
+      },
+      {
+        "OutputKey": "HealthCheckLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:687821791083:function:health-check-service-demo-healthCheck:2",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-health-check-service-demo-HealthCheckLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "HealthApiEndpoint",
+        "OutputValue": "https://l1diuvn1o8.execute-api.us-east-1.amazonaws.com"
+      },
+      {
+        "OutputKey": "GenerateHealthReportLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:687821791083:function:health-check-service-demo-generateHealthReport:2",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-health-check-service-demo-GenerateHealthReportLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "SystemStatusLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:687821791083:function:health-check-service-demo-systemStatus:2",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-health-check-service-demo-SystemStatusLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "HttpApiId",
+        "OutputValue": "l1diuvn1o8",
+        "Description": "Id of the HTTP API",
+        "ExportName": "sls-health-check-service-demo-HttpApiId"
+      },
+      {
+        "OutputKey": "ServerlessDeploymentBucketName",
+        "OutputValue": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+        "ExportName": "sls-health-check-service-demo-ServerlessDeploymentBucketName"
+      },
+      {
+        "OutputKey": "HttpApiUrl",
+        "OutputValue": "https://l1diuvn1o8.execute-api.us-east-1.amazonaws.com",
+        "Description": "URL of the HTTP API",
+        "ExportName": "sls-health-check-service-demo-HttpApiUrl"
+      }
+    ],
+    "compiledCloudFormationTemplate": {
+      "AWSTemplateFormatVersion": "2010-09-09",
+      "Description": "The AWS CloudFormation template for this Serverless application",
+      "Resources": {
+        "HealthCheckLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/health-check-service-demo-healthCheck"
+          }
+        },
+        "SystemStatusLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/health-check-service-demo-systemStatus"
+          }
+        },
+        "GenerateHealthReportLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/health-check-service-demo-generateHealthReport"
+          }
+        },
+        "IamRoleLambdaExecution": {
+          "Type": "AWS::IAM::Role",
+          "Properties": {
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": [
+                      "lambda.amazonaws.com"
+                    ]
+                  },
+                  "Action": [
+                    "sts:AssumeRole"
+                  ]
+                }
+              ]
+            },
+            "Policies": [
+              {
+                "PolicyName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "health-check-service",
+                      "demo",
+                      "lambda"
+                    ]
+                  ]
+                },
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogStream",
+                        "logs:CreateLogGroup",
+                        "logs:TagResource"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/health-check-service-demo*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/health-check-service-demo*:*:*"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "Path": "/",
+            "RoleName": {
+              "Fn::Join": [
+                "-",
+                [
+                  "health-check-service",
+                  "demo",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  "lambdaRole"
+                ]
+              ]
+            }
+          }
+        },
+        "HealthCheckLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+              "S3Key": "serverless/health-check-service/demo/1755785790390-2025-08-21T14:16:30.390Z/health-check-service.zip"
+            },
+            "Handler": "src/handlers/healthCheck.handler",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "health-check-service-demo-healthCheck",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "HealthCheckLogGroup"
+          ]
+        },
+        "SystemStatusLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+              "S3Key": "serverless/health-check-service/demo/1755785790390-2025-08-21T14:16:30.390Z/health-check-service.zip"
+            },
+            "Handler": "src/handlers/systemStatus.handler",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "health-check-service-demo-systemStatus",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "SystemStatusLogGroup"
+          ]
+        },
+        "GenerateHealthReportLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+              "S3Key": "serverless/health-check-service/demo/1755785790390-2025-08-21T14:16:30.390Z/health-check-service.zip"
+            },
+            "Handler": "src/handlers/generateHealthReport.handler",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "health-check-service-demo-generateHealthReport",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "GenerateHealthReportLogGroup"
+          ]
+        },
+        "HealthCheckLambdaVersionwFv0oyEoukqfrbQTTq9jN2iUp4v9iSha5G2yY5I5w": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "HealthCheckLambdaFunction"
+            },
+            "CodeSha256": "8Rkftzlc0FixhgLPyweqbWgbGfXMQ8hD0brb1rKTJa8="
+          }
+        },
+        "SystemStatusLambdaVersionZZNnUG0K7X1AeSKABmHOgz6sFgJccyTEEgw8IzY7Q": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "SystemStatusLambdaFunction"
+            },
+            "CodeSha256": "8Rkftzlc0FixhgLPyweqbWgbGfXMQ8hD0brb1rKTJa8="
+          }
+        },
+        "GenerateHealthReportLambdaVersioninqf2bZ6nOFJA3N10SsWBZtHiICABYYqFeJtT2zas": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "GenerateHealthReportLambdaFunction"
+            },
+            "CodeSha256": "8Rkftzlc0FixhgLPyweqbWgbGfXMQ8hD0brb1rKTJa8="
+          }
+        },
+        "HealthCheckEventsRuleSchedule1": {
+          "Type": "AWS::Events::Rule",
+          "Properties": {
+            "ScheduleExpression": "rate(5 minutes)",
+            "State": "ENABLED",
+            "Targets": [
+              {
+                "Arn": {
+                  "Fn::GetAtt": [
+                    "HealthCheckLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Id": "healthCheckSchedule"
+              }
+            ]
+          }
+        },
+        "HealthCheckLambdaPermissionEventsRuleSchedule1": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "HealthCheckLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "events.amazonaws.com",
+            "SourceArn": {
+              "Fn::GetAtt": [
+                "HealthCheckEventsRuleSchedule1",
+                "Arn"
+              ]
+            }
+          }
+        },
+        "HttpApi": {
+          "Type": "AWS::ApiGatewayV2::Api",
+          "Properties": {
+            "Name": "demo-health-check-service",
+            "ProtocolType": "HTTP"
+          }
+        },
+        "HttpApiStage": {
+          "Type": "AWS::ApiGatewayV2::Stage",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "StageName": "$default",
+            "AutoDeploy": true,
+            "DefaultRouteSettings": {
+              "DetailedMetricsEnabled": false
+            }
+          }
+        },
+        "HealthCheckLambdaPermissionHttpApi": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "HealthCheckLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "HttpApi"
+                  },
+                  "/*"
+                ]
+              ]
+            }
+          }
+        },
+        "HttpApiIntegrationHealthCheck": {
+          "Type": "AWS::ApiGatewayV2::Integration",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "IntegrationType": "AWS_PROXY",
+            "IntegrationUri": {
+              "Fn::GetAtt": [
+                "HealthCheckLambdaFunction",
+                "Arn"
+              ]
+            },
+            "PayloadFormatVersion": "2.0",
+            "TimeoutInMillis": 30000
+          }
+        },
+        "HttpApiRouteGetHealth": {
+          "Type": "AWS::ApiGatewayV2::Route",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "RouteKey": "GET /health",
+            "Target": {
+              "Fn::Join": [
+                "/",
+                [
+                  "integrations",
+                  {
+                    "Ref": "HttpApiIntegrationHealthCheck"
+                  }
+                ]
+              ]
+            }
+          },
+          "DependsOn": "HttpApiIntegrationHealthCheck"
+        },
+        "SystemStatusLambdaPermissionHttpApi": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "SystemStatusLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "HttpApi"
+                  },
+                  "/*"
+                ]
+              ]
+            }
+          }
+        },
+        "HttpApiIntegrationSystemStatus": {
+          "Type": "AWS::ApiGatewayV2::Integration",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "IntegrationType": "AWS_PROXY",
+            "IntegrationUri": {
+              "Fn::GetAtt": [
+                "SystemStatusLambdaFunction",
+                "Arn"
+              ]
+            },
+            "PayloadFormatVersion": "2.0",
+            "TimeoutInMillis": 30000
+          }
+        },
+        "HttpApiRouteGetStatus": {
+          "Type": "AWS::ApiGatewayV2::Route",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "RouteKey": "GET /status",
+            "Target": {
+              "Fn::Join": [
+                "/",
+                [
+                  "integrations",
+                  {
+                    "Ref": "HttpApiIntegrationSystemStatus"
+                  }
+                ]
+              ]
+            }
+          },
+          "DependsOn": "HttpApiIntegrationSystemStatus"
+        },
+        "GenerateHealthReportLambdaPermissionHttpApi": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "GenerateHealthReportLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "HttpApi"
+                  },
+                  "/*"
+                ]
+              ]
+            }
+          }
+        },
+        "HttpApiIntegrationGenerateHealthReport": {
+          "Type": "AWS::ApiGatewayV2::Integration",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "IntegrationType": "AWS_PROXY",
+            "IntegrationUri": {
+              "Fn::GetAtt": [
+                "GenerateHealthReportLambdaFunction",
+                "Arn"
+              ]
+            },
+            "PayloadFormatVersion": "2.0",
+            "TimeoutInMillis": 30000
+          }
+        },
+        "HttpApiRouteGetHealthReport": {
+          "Type": "AWS::ApiGatewayV2::Route",
+          "Properties": {
+            "ApiId": {
+              "Ref": "HttpApi"
+            },
+            "RouteKey": "GET /health/report",
+            "Target": {
+              "Fn::Join": [
+                "/",
+                [
+                  "integrations",
+                  {
+                    "Ref": "HttpApiIntegrationGenerateHealthReport"
+                  }
+                ]
+              ]
+            }
+          },
+          "DependsOn": "HttpApiIntegrationGenerateHealthReport"
+        },
+        "HealthMetricsTable": {
+          "Type": "AWS::DynamoDB::Table",
+          "Properties": {
+            "TableName": "health-check-service-demo-metrics",
+            "AttributeDefinitions": [
+              {
+                "AttributeName": "timestamp",
+                "AttributeType": "S"
+              },
+              {
+                "AttributeName": "metricType",
+                "AttributeType": "S"
+              }
+            ],
+            "KeySchema": [
+              {
+                "AttributeName": "timestamp",
+                "KeyType": "HASH"
+              },
+              {
+                "AttributeName": "metricType",
+                "KeyType": "RANGE"
+              }
+            ],
+            "BillingMode": "PAY_PER_REQUEST"
+          }
+        }
+      },
+      "Outputs": {
+        "ServerlessDeploymentBucketName": {
+          "Value": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+          "Export": {
+            "Name": "sls-health-check-service-demo-ServerlessDeploymentBucketName"
+          }
+        },
+        "HealthCheckLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "HealthCheckLambdaVersionwFv0oyEoukqfrbQTTq9jN2iUp4v9iSha5G2yY5I5w"
+          },
+          "Export": {
+            "Name": "sls-health-check-service-demo-HealthCheckLambdaFunctionQualifiedArn"
+          }
+        },
+        "SystemStatusLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "SystemStatusLambdaVersionZZNnUG0K7X1AeSKABmHOgz6sFgJccyTEEgw8IzY7Q"
+          },
+          "Export": {
+            "Name": "sls-health-check-service-demo-SystemStatusLambdaFunctionQualifiedArn"
+          }
+        },
+        "GenerateHealthReportLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "GenerateHealthReportLambdaVersioninqf2bZ6nOFJA3N10SsWBZtHiICABYYqFeJtT2zas"
+          },
+          "Export": {
+            "Name": "sls-health-check-service-demo-GenerateHealthReportLambdaFunctionQualifiedArn"
+          }
+        },
+        "HttpApiId": {
+          "Description": "Id of the HTTP API",
+          "Value": {
+            "Ref": "HttpApi"
+          },
+          "Export": {
+            "Name": "sls-health-check-service-demo-HttpApiId"
+          }
+        },
+        "HttpApiUrl": {
+          "Description": "URL of the HTTP API",
+          "Value": {
+            "Fn::Join": [
+              "",
+              [
+                "https://",
+                {
+                  "Ref": "HttpApi"
+                },
+                ".execute-api.",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ".",
+                {
+                  "Ref": "AWS::URLSuffix"
+                }
+              ]
+            ]
+          },
+          "Export": {
+            "Name": "sls-health-check-service-demo-HttpApiUrl"
+          }
+        },
+        "HealthApiEndpoint": {
+          "Value": {
+            "Fn::Sub": "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+          }
+        },
+        "HealthMetricsTableName": {
+          "Value": {
+            "Ref": "HealthMetricsTable"
+          }
+        }
+      }
+    }
+  }
+}

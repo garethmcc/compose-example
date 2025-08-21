@@ -1,0 +1,61 @@
+service: analytics-service
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  environment:
+    USER_API_ENDPOINT: ${param:userApiEndpoint, ''}
+    NOTIFICATION_QUEUE_URL: ${param:notificationQueueUrl, ''}
+
+build:
+  esbuild:
+    bundle: true
+    minify: true
+    target: node18
+    external:
+      - aws-sdk
+
+functions:
+  trackEvent:
+    handler: src/handlers/trackEvent.handler
+    events:
+      - httpApi:
+          path: /analytics/track
+          method: post
+
+  getAnalytics:
+    handler: src/handlers/getAnalytics.handler
+    events:
+      - httpApi:
+          path: /analytics/{userId}
+          method: get
+
+  generateReport:
+    handler: src/handlers/generateReport.handler
+    events:
+      - schedule: rate(1 hour)
+
+resources:
+  Resources:
+    AnalyticsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-${self:provider.stage}-analytics
+        AttributeDefinitions:
+          - AttributeName: userId
+            AttributeType: S
+          - AttributeName: timestamp
+            AttributeType: S
+        KeySchema:
+          - AttributeName: userId
+            KeyType: HASH
+          - AttributeName: timestamp
+            KeyType: RANGE
+        BillingMode: PAY_PER_REQUEST
+
+  Outputs:
+    AnalyticsTableName:
+      Value: !Ref AnalyticsTable

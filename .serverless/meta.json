@@ -1,0 +1,98 @@
+{
+  "unknown": {
+    "versionFramework": "4.18.0",
+    "dashboard": {
+      "isEnabledForService": false,
+      "requiredAuthentication": false,
+      "orgFeaturesInUse": null,
+      "orgObservabilityIntegrations": null,
+      "serviceAppId": null,
+      "serviceProvider": null,
+      "instanceParameters": null
+    },
+    "command": [
+      "mcp"
+    ],
+    "options": {},
+    "orgId": "T7b7FXxHcGthVHhpw4",
+    "orgName": "garethmccumskey",
+    "userId": "Rzq4gWSZVNb8JcbM25",
+    "userName": "gareth.mccumskey",
+    "serviceProviderAwsCfStackId": null,
+    "serviceProviderAwsCfStackCreated": null,
+    "serviceProviderAwsCfStackUpdated": null,
+    "serviceProviderAwsCfStackStatus": null,
+    "serviceProviderAwsCfStackOutputs": null
+  },
+  "/home/garethm/Projects/testing/compose-test/serverless-compose.yml": {
+    "versionFramework": "4.18.0",
+    "servicePath": "/home/garethm/Projects/testing/compose-test/serverless-compose.yml",
+    "serviceConfigFileName": "serverless-compose.yml",
+    "service": {
+      "services": {
+        "health-check-service": {
+          "path": "src/services/health-check-service",
+          "component": "serverless-framework"
+        },
+        "user-service": {
+          "path": "src/services/user-service",
+          "component": "serverless-framework"
+        },
+        "notification-service": {
+          "path": "src/services/notification-service",
+          "params": {
+            "userApiEndpoint": "${user-service.ApiEndpoint}"
+          },
+          "dependsOn": [
+            "user-service"
+          ],
+          "component": "serverless-framework",
+          "parsedParams": {
+            "userApiEndpoint": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com"
+          }
+        },
+        "analytics-service": {
+          "path": "src/services/analytics-service",
+          "params": {
+            "userApiEndpoint": "${user-service.ApiEndpoint}",
+            "notificationQueueUrl": "${notification-service.NotificationQueueUrl}"
+          },
+          "dependsOn": [
+            "user-service",
+            "notification-service"
+          ],
+          "component": "serverless-framework",
+          "parsedParams": {
+            "userApiEndpoint": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com",
+            "notificationQueueUrl": "https://sqs.us-east-1.amazonaws.com/687821791083/notification-service-demo-notifications"
+          }
+        }
+      }
+    },
+    "dashboard": {
+      "isEnabledForService": false,
+      "requiredAuthentication": false,
+      "orgFeaturesInUse": null,
+      "orgObservabilityIntegrations": null,
+      "serviceAppId": null,
+      "serviceProvider": null,
+      "instanceParameters": null
+    },
+    "serviceRawFile": "services:\n  # Independent service - deploys in parallel with user-service\n  health-check-service:\n    path: src/services/health-check-service\n    # NO dependsOn - can deploy in parallel!\n    \n  user-service:\n    path: src/services/user-service\n    \n  notification-service:\n    path: src/services/notification-service\n    params:\n      userApiEndpoint: ${user-service.ApiEndpoint}\n    dependsOn:\n      - user-service\n      \n  analytics-service:\n    path: src/services/analytics-service\n    params:\n      userApiEndpoint: ${user-service.ApiEndpoint}\n      notificationQueueUrl: ${notification-service.NotificationQueueUrl}\n    dependsOn:\n      - user-service\n      - notification-service",
+    "command": [
+      "deploy"
+    ],
+    "options": {
+      "stage": "demo"
+    },
+    "orgId": "T7b7FXxHcGthVHhpw4",
+    "orgName": "garethmccumskey",
+    "userId": "Rzq4gWSZVNb8JcbM25",
+    "userName": "gareth.mccumskey",
+    "serviceProviderAwsCfStackId": null,
+    "serviceProviderAwsCfStackCreated": null,
+    "serviceProviderAwsCfStackUpdated": null,
+    "serviceProviderAwsCfStackStatus": null,
+    "serviceProviderAwsCfStackOutputs": null
+  }
+}

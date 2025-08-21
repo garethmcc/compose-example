@@ -1,0 +1,9 @@
+{
+  "name": "user-service",
+  "version": "1.0.0",
+  "description": "User management service",
+  "main": "index.js",
+  "dependencies": {
+    "aws-sdk": "^2.1479.0"
+  }
+}

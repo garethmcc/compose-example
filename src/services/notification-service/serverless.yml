@@ -1,0 +1,54 @@
+service: notification-service
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  environment:
+    USER_API_ENDPOINT: ${param:userApiEndpoint, ''}
+
+build:
+  esbuild:
+    bundle: true
+    minify: true
+    target: node18
+    external:
+      - aws-sdk
+
+functions:
+  sendNotification:
+    handler: src/handlers/sendNotification.handler
+    events:
+      - httpApi:
+          path: /notifications/send
+          method: post
+
+  sendHttpNotification:
+    handler: src/handlers/sendHttpNotification.handler
+    events:
+      - httpApi:
+          path: /notifications/webhook
+          method: post
+
+  sendWelcomeEmail:
+    handler: src/handlers/sendWelcomeEmail.handler
+    events:
+      - sqs:
+          arn: !GetAtt NotificationQueue.Arn
+
+resources:
+  Resources:
+    NotificationQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: ${self:service}-${self:provider.stage}-notifications
+        VisibilityTimeout: 300
+
+  Outputs:
+    NotificationQueueUrl:
+      Value: !Ref NotificationQueue
+    
+    NotificationQueueArn:
+      Value: !GetAtt NotificationQueue.Arn

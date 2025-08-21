@@ -1,0 +1,686 @@
+{
+  "service": {
+    "service": "analytics-service",
+    "serviceObject": {
+      "name": "analytics-service"
+    },
+    "provider": {
+      "name": "aws",
+      "runtime": "nodejs18.x",
+      "region": "us-east-1",
+      "stage": "demo",
+      "environment": {
+        "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com",
+        "NOTIFICATION_QUEUE_URL": "https://sqs.us-east-1.amazonaws.com/687821791083/notification-service-demo-notifications"
+      },
+      "versionFunctions": true,
+      "compiledCloudFormationTemplate": {
+        "AWSTemplateFormatVersion": "2010-09-09",
+        "Description": "The AWS CloudFormation template for this Serverless application",
+        "Resources": {
+          "TrackEventLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/analytics-service-demo-trackEvent"
+            }
+          },
+          "GetAnalyticsLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/analytics-service-demo-getAnalytics"
+            }
+          },
+          "GenerateReportLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/analytics-service-demo-generateReport"
+            }
+          },
+          "IamRoleLambdaExecution": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": [
+                        "lambda.amazonaws.com"
+                      ]
+                    },
+                    "Action": [
+                      "sts:AssumeRole"
+                    ]
+                  }
+                ]
+              },
+              "Policies": [
+                {
+                  "PolicyName": {
+                    "Fn::Join": [
+                      "-",
+                      [
+                        "analytics-service",
+                        "demo",
+                        "lambda"
+                      ]
+                    ]
+                  },
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogStream",
+                          "logs:CreateLogGroup",
+                          "logs:TagResource"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/analytics-service-demo*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/analytics-service-demo*:*:*"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Path": "/",
+              "RoleName": {
+                "Fn::Join": [
+                  "-",
+                  [
+                    "analytics-service",
+                    "demo",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    "lambdaRole"
+                  ]
+                ]
+              }
+            }
+          },
+          "TrackEventLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                "S3Key": "serverless/analytics-service/demo/1755785876190-2025-08-21T14:17:56.190Z/analytics-service.zip"
+              },
+              "Handler": "src/handlers/trackEvent.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "analytics-service-demo-trackEvent",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com",
+                  "NOTIFICATION_QUEUE_URL": "https://sqs.us-east-1.amazonaws.com/687821791083/notification-service-demo-notifications",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "TrackEventLogGroup"
+            ]
+          },
+          "GetAnalyticsLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                "S3Key": "serverless/analytics-service/demo/1755785876190-2025-08-21T14:17:56.190Z/analytics-service.zip"
+              },
+              "Handler": "src/handlers/getAnalytics.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "analytics-service-demo-getAnalytics",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com",
+                  "NOTIFICATION_QUEUE_URL": "https://sqs.us-east-1.amazonaws.com/687821791083/notification-service-demo-notifications",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "GetAnalyticsLogGroup"
+            ]
+          },
+          "GenerateReportLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+                "S3Key": "serverless/analytics-service/demo/1755785876190-2025-08-21T14:17:56.190Z/analytics-service.zip"
+              },
+              "Handler": "src/handlers/generateReport.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "analytics-service-demo-generateReport",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "USER_API_ENDPOINT": "https://2tzbscco0b.execute-api.us-east-1.amazonaws.com",
+                  "NOTIFICATION_QUEUE_URL": "https://sqs.us-east-1.amazonaws.com/687821791083/notification-service-demo-notifications",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "GenerateReportLogGroup"
+            ]
+          },
+          "TrackEventLambdaVersionE6vo5iOEvQvvJfAMqkbhL59aBto8ZNcxGTpYWYtdXDk": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "TrackEventLambdaFunction"
+              },
+              "CodeSha256": "2b8xeZ6KUdf359MUF0VbVpbZAuuaJzhZmfue43R5+5E="
+            }
+          },
+          "GetAnalyticsLambdaVersionnuWfyhpH71FnRdnlDQQoRmQIhOs8naCYOWVMcLRuo1U": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "GetAnalyticsLambdaFunction"
+              },
+              "CodeSha256": "2b8xeZ6KUdf359MUF0VbVpbZAuuaJzhZmfue43R5+5E="
+            }
+          },
+          "GenerateReportLambdaVersionWE95uQ0IbWKQPZLS4smKjBrCqG1oPGZ71Jz0ZoA8Po": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "GenerateReportLambdaFunction"
+              },
+              "CodeSha256": "2b8xeZ6KUdf359MUF0VbVpbZAuuaJzhZmfue43R5+5E="
+            }
+          },
+          "GenerateReportEventsRuleSchedule1": {
+            "Type": "AWS::Events::Rule",
+            "Properties": {
+              "ScheduleExpression": "rate(1 hour)",
+              "State": "ENABLED",
+              "Targets": [
+                {
+                  "Arn": {
+                    "Fn::GetAtt": [
+                      "GenerateReportLambdaFunction",
+                      "Arn"
+                    ]
+                  },
+                  "Id": "generateReportSchedule"
+                }
+              ]
+            }
+          },
+          "GenerateReportLambdaPermissionEventsRuleSchedule1": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "GenerateReportLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "events.amazonaws.com",
+              "SourceArn": {
+                "Fn::GetAtt": [
+                  "GenerateReportEventsRuleSchedule1",
+                  "Arn"
+                ]
+              }
+            }
+          },
+          "HttpApi": {
+            "Type": "AWS::ApiGatewayV2::Api",
+            "Properties": {
+              "Name": "demo-analytics-service",
+              "ProtocolType": "HTTP"
+            }
+          },
+          "HttpApiStage": {
+            "Type": "AWS::ApiGatewayV2::Stage",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "StageName": "$default",
+              "AutoDeploy": true,
+              "DefaultRouteSettings": {
+                "DetailedMetricsEnabled": false
+              }
+            }
+          },
+          "TrackEventLambdaPermissionHttpApi": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "TrackEventLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "HttpApi"
+                    },
+                    "/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "HttpApiIntegrationTrackEvent": {
+            "Type": "AWS::ApiGatewayV2::Integration",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "IntegrationType": "AWS_PROXY",
+              "IntegrationUri": {
+                "$ref": "$[\"service\"][\"provider\"][\"compiledCloudFormationTemplate\"][\"Resources\"][\"TrackEventLambdaPermissionHttpApi\"][\"Properties\"][\"FunctionName\"]"
+              },
+              "PayloadFormatVersion": "2.0",
+              "TimeoutInMillis": 30000
+            }
+          },
+          "HttpApiRoutePostAnalyticsTrack": {
+            "Type": "AWS::ApiGatewayV2::Route",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "RouteKey": "POST /analytics/track",
+              "Target": {
+                "Fn::Join": [
+                  "/",
+                  [
+                    "integrations",
+                    {
+                      "Ref": "HttpApiIntegrationTrackEvent"
+                    }
+                  ]
+                ]
+              }
+            },
+            "DependsOn": "HttpApiIntegrationTrackEvent"
+          },
+          "GetAnalyticsLambdaPermissionHttpApi": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "GetAnalyticsLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "HttpApi"
+                    },
+                    "/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "HttpApiIntegrationGetAnalytics": {
+            "Type": "AWS::ApiGatewayV2::Integration",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "IntegrationType": "AWS_PROXY",
+              "IntegrationUri": {
+                "$ref": "$[\"service\"][\"provider\"][\"compiledCloudFormationTemplate\"][\"Resources\"][\"GetAnalyticsLambdaPermissionHttpApi\"][\"Properties\"][\"FunctionName\"]"
+              },
+              "PayloadFormatVersion": "2.0",
+              "TimeoutInMillis": 30000
+            }
+          },
+          "HttpApiRouteGetAnalyticsUseridVar": {
+            "Type": "AWS::ApiGatewayV2::Route",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "RouteKey": "GET /analytics/{userId}",
+              "Target": {
+                "Fn::Join": [
+                  "/",
+                  [
+                    "integrations",
+                    {
+                      "Ref": "HttpApiIntegrationGetAnalytics"
+                    }
+                  ]
+                ]
+              }
+            },
+            "DependsOn": "HttpApiIntegrationGetAnalytics"
+          },
+          "AnalyticsTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "analytics-service-demo-analytics",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "userId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "timestamp",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "userId",
+                  "KeyType": "HASH"
+                },
+                {
+                  "AttributeName": "timestamp",
+                  "KeyType": "RANGE"
+                }
+              ],
+              "BillingMode": "PAY_PER_REQUEST"
+            }
+          }
+        },
+        "Outputs": {
+          "ServerlessDeploymentBucketName": {
+            "Value": "serverless-framework-deployments-us-east-1-0d36a434-a4b4",
+            "Export": {
+              "Name": "sls-analytics-service-demo-ServerlessDeploymentBucketName"
+            }
+          },
+          "TrackEventLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "TrackEventLambdaVersionE6vo5iOEvQvvJfAMqkbhL59aBto8ZNcxGTpYWYtdXDk"
+            },
+            "Export": {
+              "Name": "sls-analytics-service-demo-TrackEventLambdaFunctionQualifiedArn"
+            }
+          },
+          "GetAnalyticsLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "GetAnalyticsLambdaVersionnuWfyhpH71FnRdnlDQQoRmQIhOs8naCYOWVMcLRuo1U"
+            },
+            "Export": {
+              "Name": "sls-analytics-service-demo-GetAnalyticsLambdaFunctionQualifiedArn"
+            }
+          },
+          "GenerateReportLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "GenerateReportLambdaVersionWE95uQ0IbWKQPZLS4smKjBrCqG1oPGZ71Jz0ZoA8Po"
+            },
+            "Export": {
+              "Name": "sls-analytics-service-demo-GenerateReportLambdaFunctionQualifiedArn"
+            }
+          },
+          "HttpApiId": {
+            "Description": "Id of the HTTP API",
+            "Value": {
+              "Ref": "HttpApi"
+            },
+            "Export": {
+              "Name": "sls-analytics-service-demo-HttpApiId"
+            }
+          },
+          "HttpApiUrl": {
+            "Description": "URL of the HTTP API",
+            "Value": {
+              "Fn::Join": [
+                "",
+                [
+                  "https://",
+                  {
+                    "Ref": "HttpApi"
+                  },
+                  ".execute-api.",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ".",
+                  {
+                    "Ref": "AWS::URLSuffix"
+                  }
+                ]
+              ]
+            },
+            "Export": {
+              "Name": "sls-analytics-service-demo-HttpApiUrl"
+            }
+          },
+          "AnalyticsTableName": {
+            "Value": {
+              "Ref": "AnalyticsTable"
+            }
+          }
+        }
+      },
+      "vpc": {}
+    },
+    "pluginsData": {},
+    "functions": {
+      "trackEvent": {
+        "handler": "src/handlers/trackEvent.handler",
+        "events": [
+          {
+            "httpApi": {
+              "path": "/analytics/track",
+              "method": "post"
+            },
+            "resolvedMethod": "POST",
+            "resolvedPath": "/analytics/track"
+          }
+        ],
+        "name": "analytics-service-demo-trackEvent",
+        "environment": {
+          "NODE_OPTIONS": "--enable-source-maps"
+        },
+        "package": {},
+        "memory": 1024,
+        "timeout": 6,
+        "runtime": "nodejs18.x",
+        "vpc": {},
+        "versionLogicalId": "TrackEventLambdaVersionE6vo5iOEvQvvJfAMqkbhL59aBto8ZNcxGTpYWYtdXDk"
+      },
+      "getAnalytics": {
+        "handler": "src/handlers/getAnalytics.handler",
+        "events": [
+          {
+            "httpApi": {
+              "path": "/analytics/{userId}",
+              "method": "get"
+            },
+            "resolvedMethod": "GET",
+            "resolvedPath": "/analytics/{userId}"
+          }
+        ],
+        "name": "analytics-service-demo-getAnalytics",
+        "environment": {
+          "NODE_OPTIONS": "--enable-source-maps"
+        },
+        "package": {},
+        "memory": 1024,
+        "timeout": 6,
+        "runtime": "nodejs18.x",
+        "vpc": {},
+        "versionLogicalId": "GetAnalyticsLambdaVersionnuWfyhpH71FnRdnlDQQoRmQIhOs8naCYOWVMcLRuo1U"
+      },
+      "generateReport": {
+        "handler": "src/handlers/generateReport.handler",
+        "events": [
+          {
+            "schedule": "rate(1 hour)"
+          }
+        ],
+        "name": "analytics-service-demo-generateReport",
+        "environment": {
+          "NODE_OPTIONS": "--enable-source-maps"
+        },
+        "package": {},
+        "memory": 1024,
+        "timeout": 6,
+        "runtime": "nodejs18.x",
+        "vpc": {},
+        "versionLogicalId": "GenerateReportLambdaVersionWE95uQ0IbWKQPZLS4smKjBrCqG1oPGZ71Jz0ZoA8Po"
+      }
+    },
+    "resources": {
+      "Resources": {
+        "AnalyticsTable": {
+          "Type": "AWS::DynamoDB::Table",
+          "Properties": {
+            "TableName": "analytics-service-demo-analytics",
+            "AttributeDefinitions": [
+              {
+                "AttributeName": "userId",
+                "AttributeType": "S"
+              },
+              {
+                "AttributeName": "timestamp",
+                "AttributeType": "S"
+              }
+            ],
+            "KeySchema": [
+              {
+                "AttributeName": "userId",
+                "KeyType": "HASH"
+              },
+              {
+                "AttributeName": "timestamp",
+                "KeyType": "RANGE"
+              }
+            ],
+            "BillingMode": "PAY_PER_REQUEST"
+          }
+        }
+      },
+      "Outputs": {
+        "AnalyticsTableName": {
+          "Value": {
+            "Ref": "AnalyticsTable"
+          }
+        }
+      }
+    },
+    "configValidationMode": "warn",
+    "serviceFilename": "serverless",
+    "initialServerlessConfig": {
+      "service": "analytics-service",
+      "frameworkVersion": "4",
+      "provider": {
+        "$ref": "$[\"service\"][\"provider\"]"
+      },
+      "build": {
+        "esbuild": {
+          "bundle": true,
+          "minify": true,
+          "target": "node18",
+          "external": [
+            "aws-sdk"
+          ]
+        }
+      },
+      "functions": {
+        "$ref": "$[\"service\"][\"functions\"]"
+      },
+      "resources": {
+        "$ref": "$[\"service\"][\"resources\"]"
+      },
+      "org": "garethmccumskey"
+    },
+    "appId": null,
+    "org": "garethmccumskey",
+    "orgId": null,
+    "build": {
+      "$ref": "$[\"service\"][\"initialServerlessConfig\"][\"build\"]"
+    },
+    "layers": {}
+  },
+  "package": {
+    "artifactDirectoryName": "serverless/analytics-service/demo/1755785876190-2025-08-21T14:17:56.190Z",
+    "artifact": "analytics-service.zip"
+  }
+}

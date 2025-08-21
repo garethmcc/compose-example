@@ -1,0 +1,24 @@
+services:
+  # Independent service - deploys in parallel with user-service
+  health-check-service:
+    path: src/services/health-check-service
+    # NO dependsOn - can deploy in parallel!
+    
+  user-service:
+    path: src/services/user-service
+    
+  notification-service:
+    path: src/services/notification-service
+    params:
+      userApiEndpoint: ${user-service.ApiEndpoint}
+    dependsOn:
+      - user-service
+      
+  analytics-service:
+    path: src/services/analytics-service
+    params:
+      userApiEndpoint: ${user-service.ApiEndpoint}
+      notificationQueueUrl: ${notification-service.NotificationQueueUrl}
+    dependsOn:
+      - user-service
+      - notification-service

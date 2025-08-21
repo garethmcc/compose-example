@@ -1,0 +1,64 @@
+service: health-check-service
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+
+build:
+  esbuild:
+    bundle: true
+    minify: true
+    target: node18
+    external:
+      - aws-sdk
+
+functions:
+  healthCheck:
+    handler: src/handlers/healthCheck.handler
+    events:
+      - httpApi:
+          path: /health
+          method: get
+      - schedule: rate(5 minutes)
+
+  systemStatus:
+    handler: src/handlers/systemStatus.handler
+    events:
+      - httpApi:
+          path: /status
+          method: get
+
+  generateHealthReport:
+    handler: src/handlers/generateHealthReport.handler
+    events:
+      - httpApi:
+          path: /health/report
+          method: get
+
+resources:
+  Resources:
+    HealthMetricsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-${self:provider.stage}-metrics
+        AttributeDefinitions:
+          - AttributeName: timestamp
+            AttributeType: S
+          - AttributeName: metricType
+            AttributeType: S
+        KeySchema:
+          - AttributeName: timestamp
+            KeyType: HASH
+          - AttributeName: metricType
+            KeyType: RANGE
+        BillingMode: PAY_PER_REQUEST
+
+  Outputs:
+    HealthApiEndpoint:
+      Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+    
+    HealthMetricsTableName:
+      Value: !Ref HealthMetricsTable

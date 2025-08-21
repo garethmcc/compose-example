@@ -1,0 +1,13 @@
+{
+  "name": "analytics-service",
+  "version": "1.0.0",
+  "description": "Analytics tracking service",
+  "main": "index.js",
+  "dependencies": {
+    "aws-sdk": "^2.1479.0",
+    "common-utils": "file:../../../common"
+  },
+  "devDependencies": {
+    "serverless": "^4.3.1"
+  }
+}
